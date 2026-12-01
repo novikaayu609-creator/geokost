@@ -1,0 +1,155 @@
+/* GeoKost Custom Styles — Map, Markers, Popups & Scrollbars */
+
+:root {
+  --gk-blue: #1d4ed8;
+  --gk-blue-dark: #1e40af;
+  --gk-emerald: #0f766e;
+  --gk-crimson: #b91c1c;
+  --gk-slate: #64748b;
+  --gk-border: #e2e8f0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Leaflet Map Containers */
+#map {
+  height: 500px;
+  width: 100%;
+  z-index: 1;
+}
+
+@media (max-width: 768px) {
+  #map {
+    height: 360px;
+  }
+}
+
+#admin-map {
+  height: 260px;
+  width: 100%;
+  z-index: 1;
+}
+
+/* Custom Leaflet DivIcon Pins */
+.gk-pin-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.gk-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.28);
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gk-pin:hover {
+  transform: rotate(-45deg) scale(1.1);
+}
+
+.gk-pin svg {
+  transform: rotate(45deg);
+}
+
+.gk-pin-kampus {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #b91c1c 0%, #d97706 100%);
+  border: 3px solid #ffffff;
+}
+
+.gk-pin-tersedia {
+  background: #1d4ed8;
+}
+
+.gk-pin-penuh {
+  background: #64748b;
+}
+
+.gk-pin-picker {
+  background: #0f766e;
+}
+
+/* Leaflet Popup Styling */
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+}
+
+.leaflet-popup-content {
+  margin: 0;
+  width: 272px !important;
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+
+.leaflet-popup-close-button {
+  top: 8px !important;
+  right: 8px !important;
+  width: 24px !important;
+  height: 24px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-radius: 9999px;
+  color: #0f172a !important;
+  font-size: 16px !important;
+  line-height: 24px !important;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* Image fallback wrapper */
+.kos-img-fallback {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .gk-pin {
+    transition: none;
+  }
+}
