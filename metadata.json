@@ -1,0 +1,6 @@
+{
+  "name": "GeoKost",
+  "description": "Platform Pencarian Kos Mahasiswa Berbasis Geospasial di sekitar Universitas Bangka Belitung",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

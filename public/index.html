@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GeoKost — Pencarian Kos Geospasial Sekitar UBB Balunijuk</title>
+    <meta
+      name="description"
+      content="Platform pencarian kos mahasiswa berbasis geospasial di sekitar Universitas Bangka Belitung, Kampus Terpadu Balunijuk."
+    />
+
+    <!-- Google Fonts: Plus Jakarta Sans, DM Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Leaflet.js CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+    <!-- Top Navigation Bar (Strict 3-zone contract) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        <!-- Zone 1: Wordmark -->
+        <a
+          href="/index.html"
+          class="font-display text-xl font-extrabold tracking-tight text-blue-700 whitespace-nowrap shrink-0"
+        >
+          GeoKost
+        </a>
+
+        <!-- Zone 2: Single-line Nav Links -->
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+          <a
+            href="#peta-section"
+            class="hover:text-blue-700 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Peta Geospasial
+          </a>
+          <a
+            href="#filter-section"
+            class="hover:text-blue-700 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Filter Kos
+          </a>
+          <a
+            href="#daftar-kos"
+            class="hover:text-blue-700 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Daftar Hunian
+          </a>
+          <a
+            href="#panduan"
+            class="hover:text-blue-700 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Panduan
+          </a>
+        </nav>
+
+        <!-- Zone 3: Primary Action -->
+        <div class="flex items-center shrink-0">
+          <a
+            href="/admin.html"
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          >
+            Dashboard Admin
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Intro & Statistik Ringkas -->
+      <section class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+            <div class="max-w-2xl">
+              <p class="text-xs font-semibold tracking-wide text-blue-700 mb-2">
+                Universitas Bangka Belitung · Kampus Terpadu Balunijuk
+              </p>
+              <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" style="text-wrap: balance;">
+                Temukan Kos Mahasiswa Terdekat Berdasarkan Jarak Peta Nyata
+              </h1>
+              <p class="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
+                Bandingkan harga bulanan, jarak akurat ke gerbang UBB Balunijuk, serta fasilitas kamar secara langsung melalui peta interaktif OpenStreetMap.
+              </p>
+            </div>
+
+            <!-- Ringkasan Statistik (Clean hairline grid, tabular numerals) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 border border-slate-200 rounded-xl bg-slate-50/70 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 shrink-0">
+              <div class="px-5 py-3.5">
+                <div class="text-xs text-slate-500">Total Terdata</div>
+                <div id="stat-total" class="mt-1 text-xl font-bold text-slate-900 font-mono-num">
+                  -
+                </div>
+              </div>
+              <div class="px-5 py-3.5">
+                <div class="text-xs text-slate-500">Kos Tersedia</div>
+                <div id="stat-tersedia" class="mt-1 text-xl font-bold text-blue-700 font-mono-num">
+                  -
+                </div>
+              </div>
+              <div class="px-5 py-3.5">
+                <div class="text-xs text-slate-500">Jarak Terdekat</div>
+                <div id="stat-terdekat" class="mt-1 text-xl font-bold text-slate-900 font-mono-num">
+                  -
+                </div>
+              </div>
+              <div class="px-5 py-3.5">
+                <div class="text-xs text-slate-500">Mulai Dari</div>
+                <div id="stat-termurah" class="mt-1 text-xl font-bold text-slate-900 font-mono-num">
+                  -
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workspace Peta & Filter -->
+      <section id="filter-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Panel Filter Cerdas -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 mb-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <!-- Pencarian -->
+            <div class="relative flex-1 max-w-md">
+              <label for="filter-search" class="sr-only">Cari nama kos atau jalan</label>
+              <svg
+                class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"
+                />
+              </svg>
+              <input
+                id="filter-search"
+                type="text"
+                placeholder="Cari nama kos atau alamat di Balunijuk..."
+                class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition-colors"
+              />
+            </div>
+
+            <!-- Tipe Kamar Segmented Control -->
+            <div class="flex flex-wrap items-center gap-3">
+              <div
+                id="filter-tipe-group"
+                role="group"
+                aria-label="Filter Tipe Kamar"
+                class="inline-flex items-center p-1 bg-slate-100 rounded-lg"
+              >
+                <button
+                  type="button"
+                  data-tipe="Semua"
+                  class="tipe-btn px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-blue-700 shadow-sm transition-colors whitespace-nowrap shrink-0"
+                >
+                  Semua
+                </button>
+                <button
+                  type="button"
+                  data-tipe="Putra"
+                  class="tipe-btn px-3 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Putra
+                </button>
+                <button
+                  type="button"
+                  data-tipe="Putri"
+                  class="tipe-btn px-3 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Putri
+                </button>
+                <button
+                  type="button"
+                  data-tipe="Campur"
+                  class="tipe-btn px-3 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Campur
+                </button>
+              </div>
+
+              <!-- Toggle Hanya Tersedia -->
+              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white cursor-pointer select-none hover:border-blue-300 transition-colors">
+                <input
+                  id="filter-tersedia"
+                  type="checkbox"
+                  class="w-4 h-4 text-blue-700 rounded border-slate-300 focus:ring-blue-600"
+                />
+                <span class="text-xs font-semibold text-slate-700 whitespace-nowrap">
+                  Hanya Tersedia
+                </span>
+              </label>
+
+              <button
+                id="btn-reset-filter"
+                type="button"
+                class="px-3 py-2 text-xs font-semibold text-slate-600 hover:text-blue-700 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+              >
+                Reset Filter
+              </button>
+            </div>
+          </div>
+
+          <!-- Baris Filter Dropdown -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4">
+            <div>
+              <label for="filter-harga" class="block text-xs font-medium text-slate-600 mb-1">
+                Harga Maksimal / Bulan
+              </label>
+              <select
+                id="filter-harga"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
+              >
+                <option value="">Semua Batas Harga</option>
+                <option value="500000">Maksimal Rp 500.000</option>
+                <option value="750000">Maksimal Rp 750.000</option>
+                <option value="1000000">Maksimal Rp 1.000.000</option>
+                <option value="1250000">Maksimal Rp 1.250.000</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filter-jarak" class="block text-xs font-medium text-slate-600 mb-1">
+                Jarak Maksimal dari UBB
+              </label>
+              <select
+                id="filter-jarak"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
+              >
+                <option value="">Semua Jarak</option>
+                <option value="0.5">&lt; 0.5 km (Jalan Kaki)</option>
+                <option value="1">&lt; 1 km</option>
+                <option value="2">&lt; 2 km</option>
+                <option value="3">&lt; 3 km</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filter-km" class="block text-xs font-medium text-slate-600 mb-1">
+                Kamar Mandi
+              </label>
+              <select
+                id="filter-km"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
+              >
+                <option value="Semua">Semua Tipe</option>
+                <option value="Dalam">Kamar Mandi Dalam</option>
+                <option value="Luar">Kamar Mandi Luar</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filter-wifi" class="block text-xs font-medium text-slate-600 mb-1">
+                Koneksi WiFi
+              </label>
+              <select
+                id="filter-wifi"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
+              >
+                <option value="Semua">Semua</option>
+                <option value="Ada">WiFi Tersedia</option>
+                <option value="Tidak Ada">Tanpa WiFi</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Peta Interaktif Geospasial -->
+        <div id="peta-section" class="bg-white border border-slate-200 rounded-xl overflow-hidden mb-8">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-base font-bold text-slate-900">
+                Peta Persebaran Kos Sekitar UBB Balunijuk
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Klik marker untuk melihat foto, harga, rute garis jarak, dan kontak WhatsApp pemilik.
+              </p>
+            </div>
+
+            <!-- Legenda Peta & Kontrol Rute -->
+            <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+              <div class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-red-700 inline-block"></span>
+                <span>Kampus UBB</span>
+              </div>
+              <div class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-blue-700 inline-block"></span>
+                <span>Tersedia</span>
+              </div>
+              <div class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-slate-500 inline-block"></span>
+                <span>Penuh</span>
+              </div>
+              <button
+                id="btn-clear-route"
+                type="button"
+                class="hidden px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 transition-colors"
+              >
+                Hapus Garis Rute
+              </button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <div id="map"></div>
+            <!-- Info rute garis jarak aktif -->
+            <div
+              id="route-banner"
+              class="hidden absolute bottom-4 left-4 z-[400] bg-white/95 backdrop-blur border border-slate-200 rounded-lg px-3.5 py-2.5 shadow-md text-xs text-slate-700 max-w-xs"
+            >
+              <div class="font-semibold text-slate-900" id="route-banner-title"></div>
+              <div class="mt-0.5 text-slate-600" id="route-banner-detail"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daftar Kartu Kos -->
+        <div id="daftar-kos">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900">
+                Daftar Hunian Kos
+              </h2>
+              <p id="result-summary" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Memuat data kos di sekitar Balunijuk...
+              </p>
+            </div>
+            <div class="text-xs text-slate-500">
+              Centang 2–3 kos untuk membandingkan fasilitas dan harga.
+            </div>
+          </div>
+
+          <!-- Grid Kartu -->
+          <div
+            id="kos-grid"
+            class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
+          ></div>
+
+          <!-- Empty State -->
+          <div
+            id="empty-state"
+            class="hidden bg-white border border-slate-200 rounded-xl p-10 text-center"
+          >
+            <h3 class="font-display text-base font-bold text-slate-900">
+              Tidak ada kos yang sesuai filter
+            </h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+              Coba longgarkan batas harga bulanan atau perluas radius jarak pencarian dari Kampus UBB Balunijuk.
+            </p>
+            <button
+              id="btn-empty-reset"
+              type="button"
+              class="mt-4 px-4 py-2 text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800 transition-colors"
+            >
+              Tampilkan Semua Kos
+            </button>
+          </div>
+        </div>
+
+        <!-- Panduan Singkat -->
+        <section id="panduan" class="mt-12 pt-8 border-t border-slate-200">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <div class="text-xs font-semibold text-blue-700 mb-1">01. Jarak Geospasial</div>
+              <h3 class="font-display text-base font-bold text-slate-900">
+                Perhitungan Jarak Akurat
+              </h3>
+              <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Jarak setiap kos dihitung langsung dari titik koordinat Kampus Terpadu Universitas Bangka Belitung di Balunijuk.
+              </p>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-blue-700 mb-1">02. Bandingkan Pilihan</div>
+              <h3 class="font-display text-base font-bold text-slate-900">
+                Tabel Perbandingan Cepat
+              </h3>
+              <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Pilih 2 hingga 3 kos untuk meninjau selisih harga bulanan, fasilitas WiFi, parkir, dan kamar mandi secara berdampingan.
+              </p>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-blue-700 mb-1">03. Kontak Langsung</div>
+              <h3 class="font-display text-base font-bold text-slate-900">
+                Terhubung via WhatsApp
+              </h3>
+              <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Hubungi pemilik kos tanpa perantara dengan format pesan otomatis yang sudah menyertakan nama kos pilihan Anda.
+              </p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <span>GeoKost — Sistem Informasi Geografis Kos Mahasiswa Universitas Bangka Belitung</span>
+        <a href="/admin.html" class="font-semibold text-blue-700 hover:underline">
+          Kelola Data Kos (Admin)
+        </a>
+      </div>
+    </footer>
+
+    <!-- Floating Bottom Compare Bar (Muncul saat 2 atau 3 kos dicentang) -->
+    <div
+      id="compare-bar"
+      class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl bg-slate-900 text-white rounded-xl px-4 py-3 shadow-xl border border-slate-700 flex items-center justify-between gap-4"
+    >
+      <div class="flex items-center gap-3 min-w-0">
+        <span
+          id="compare-count"
+          class="font-mono-num text-xs font-bold bg-blue-600 text-white px-2.5 py-1 rounded-md shrink-0"
+        >
+          0
+        </span>
+        <p id="compare-names" class="text-xs sm:text-sm text-slate-200 truncate">
+          Pilih 2–3 kos untuk dibandingkan
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-clear-compare"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap"
+        >
+          Batal
+        </button>
+        <button
+          id="btn-open-compare"
+          type="button"
+          class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-colors whitespace-nowrap"
+        >
+          Bandingkan Sekarang
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Perbandingan Kos -->
+    <div
+      id="compare-modal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="compare-modal-title"
+    >
+      <div class="bg-white border border-slate-200 rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+          <div>
+            <h3 id="compare-modal-title" class="font-display text-lg font-bold text-slate-900">
+              Perbandingan Kos Mahasiswa
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Analisis berdampingan harga, jarak ke UBB Balunijuk, dan fasilitas kamar.
+            </p>
+          </div>
+          <button
+            id="btn-close-compare"
+            type="button"
+            class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-slate-50"
+          >
+            Tutup
+          </button>
+        </div>
+
+        <div class="overflow-auto p-5">
+          <table class="w-full text-sm text-left border-collapse">
+            <tbody id="compare-table-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaflet.js Script -->
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+    <script src="/js/app.js"></script>
+  </body>
+</html>
