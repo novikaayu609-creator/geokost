@@ -9,11 +9,11 @@
       content="Platform pencarian kos mahasiswa berbasis geospasial di sekitar Universitas Bangka Belitung, Kampus Terpadu Balunijuk."
     />
 
-    <!-- Google Fonts: Plus Jakarta Sans, DM Sans, JetBrains Mono -->
+    <!-- Google Fonts: Inter and Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -32,14 +32,18 @@
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
     <!-- Top Navigation Bar (Strict 3-zone contract) -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        <!-- Zone 1: Wordmark -->
+    <header class="sticky top-0 z-40 border-b border-white/70 bg-white/90 shadow-sm backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 md:gap-8">
         <a
           href="/index.html"
-          class="font-display text-xl font-extrabold tracking-tight text-blue-700 whitespace-nowrap shrink-0"
+          class="gk-brand shrink-0"
+          aria-label="GeoKost — beranda"
         >
-          GeoKost
+          <svg class="gk-brand-icon" viewBox="0 0 32 36" aria-hidden="true">
+            <path d="M16 33s12-11.2 12-20A12 12 0 1 0 4 13c0 8.8 12 20 12 20Z" fill="#eff6ff" stroke="#1D4ED8" stroke-width="2.5"/>
+            <path d="m9 13 7-5 7 5v8h-5v-6h-4v6H9z" fill="#fff" stroke="#059669" stroke-linejoin="round" stroke-width="2"/>
+          </svg>
+          <span class="gk-brand-word"><span class="gk-brand-g">G</span>eo<span class="gk-brand-k">K</span>ost</span>
         </a>
 
         <!-- Zone 2: Single-line Nav Links -->
@@ -70,58 +74,66 @@
           </a>
         </nav>
 
-        <!-- Zone 3: Primary Action -->
-        <div class="flex items-center shrink-0">
-          <a
-            href="/admin.html"
-            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+        <!-- Zone 3: Account and Theme Actions -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="btn-theme-toggle"
+            type="button"
+            class="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
+            aria-pressed="false"
+            aria-label="Aktifkan mode gelap"
           >
-            Dashboard Admin
-          </a>
+            <span id="theme-icon" aria-hidden="true">☾</span>
+            <span class="hidden sm:inline" id="theme-label">Mode gelap</span>
+          </button>
+          <div id="nav-auth-actions" class="flex items-center gap-2">
+            <a href="/login.html" class="inline-flex items-center px-3 py-2 text-sm font-semibold text-blue-700 border border-blue-200 rounded-xl hover:bg-blue-50 transition-colors">Masuk</a>
+            <a href="/register.html" class="inline-flex items-center px-3 py-2 text-sm font-semibold text-white bg-blue-700 rounded-xl hover:bg-blue-800 transition-colors">Daftar</a>
+          </div>
         </div>
       </div>
     </header>
 
     <main class="flex-1">
       <!-- Intro & Statistik Ringkas -->
-      <section class="bg-white border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+      <section class="gk-hero bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 lg:py-8">
+          <div class="grid grid-cols-1 lg:grid-cols-[1.05fr_.95fr] lg:items-center gap-6 lg:gap-10">
             <div class="max-w-2xl">
-              <p class="text-xs font-semibold tracking-wide text-blue-700 mb-2">
+              <p class="text-xs font-bold tracking-wide text-blue-700 mb-2">
                 Universitas Bangka Belitung · Kampus Terpadu Balunijuk
               </p>
-              <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" style="text-wrap: balance;">
-                Temukan Kos Mahasiswa Terdekat Berdasarkan Jarak Peta Nyata
+              <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight" style="text-wrap: balance;">
+                Cari Kos Mahasiswa Terdekat Berdasarkan Peta Nyata
               </h1>
-              <p class="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
-                Bandingkan harga bulanan, jarak akurat ke gerbang UBB Balunijuk, serta fasilitas kamar secara langsung melalui peta interaktif OpenStreetMap.
+              <p class="mt-3 max-w-xl text-sm sm:text-base text-slate-600 leading-relaxed">
+                Temukan tempat tinggal yang pas, cek jarak ke kampus, lalu jadwalkan kunjungan ke kos pilihan lewat WhatsApp.
               </p>
             </div>
 
-            <!-- Ringkasan Statistik (Clean hairline grid, tabular numerals) -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 border border-slate-200 rounded-xl bg-slate-50/70 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 shrink-0">
-              <div class="px-5 py-3.5">
-                <div class="text-xs text-slate-500">Total Terdata</div>
-                <div id="stat-total" class="mt-1 text-xl font-bold text-slate-900 font-mono-num">
+            <!-- Ringkasan statistik 2 x 2 -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="gk-stat-card rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-5">
+                <div class="text-xs font-medium text-slate-500">Total Terdata</div>
+                <div id="stat-total" class="mt-1.5 text-xl font-bold text-slate-900 font-mono-num">
                   -
                 </div>
               </div>
-              <div class="px-5 py-3.5">
-                <div class="text-xs text-slate-500">Kos Tersedia</div>
-                <div id="stat-tersedia" class="mt-1 text-xl font-bold text-blue-700 font-mono-num">
+              <div class="gk-stat-card rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-5">
+                <div class="text-xs font-medium text-slate-500">Kos Tersedia</div>
+                <div id="stat-tersedia" class="mt-1.5 text-xl font-bold text-blue-700 font-mono-num">
                   -
                 </div>
               </div>
-              <div class="px-5 py-3.5">
-                <div class="text-xs text-slate-500">Jarak Terdekat</div>
-                <div id="stat-terdekat" class="mt-1 text-xl font-bold text-slate-900 font-mono-num">
+              <div class="gk-stat-card rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-5">
+                <div class="text-xs font-medium text-slate-500">Jarak Terdekat</div>
+                <div id="stat-terdekat" class="mt-1.5 text-xl font-bold text-slate-900 font-mono-num">
                   -
                 </div>
               </div>
-              <div class="px-5 py-3.5">
-                <div class="text-xs text-slate-500">Mulai Dari</div>
-                <div id="stat-termurah" class="mt-1 text-xl font-bold text-slate-900 font-mono-num">
+              <div class="gk-stat-card rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-5">
+                <div class="text-xs font-medium text-slate-500">Mulai Dari</div>
+                <div id="stat-termurah" class="mt-1.5 text-xl font-bold text-slate-900 font-mono-num">
                   -
                 </div>
               </div>
@@ -131,9 +143,10 @@
       </section>
 
       <!-- Workspace Peta & Filter -->
-      <section id="filter-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <section id="filter-section" class="max-w-[1600px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-5 lg:py-6">
+        <div class="gk-search-layout">
         <!-- Panel Filter Cerdas -->
-        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 mb-6">
+        <div id="filter-controls" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <!-- Pencarian -->
             <div class="relative flex-1 max-w-md">
@@ -209,6 +222,11 @@
                 </span>
               </label>
 
+              <label id="filter-favorites-control" class="hidden inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white cursor-pointer select-none hover:border-blue-300 transition-colors">
+                <input id="filter-favorites" type="checkbox" class="w-4 h-4 text-rose-600 rounded border-slate-300 focus:ring-rose-500" />
+                <span class="text-xs font-semibold text-slate-700 whitespace-nowrap">Favorit Saya</span>
+              </label>
+
               <button
                 id="btn-reset-filter"
                 type="button"
@@ -245,11 +263,10 @@
                 id="filter-jarak"
                 class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
               >
-                <option value="">Semua Jarak</option>
-                <option value="0.5">&lt; 0.5 km (Jalan Kaki)</option>
-                <option value="1">&lt; 1 km</option>
-                <option value="2">&lt; 2 km</option>
-                <option value="3">&lt; 3 km</option>
+                <option value="">Semua radius</option>
+                <option value="0.5">500 m</option>
+                <option value="1">1 km</option>
+                <option value="2">2 km</option>
               </select>
             </div>
 
@@ -280,18 +297,47 @@
                 <option value="Tidak Ada">Tanpa WiFi</option>
               </select>
             </div>
+
+            <div>
+              <label for="filter-parkir" class="block text-xs font-medium text-slate-600 mb-1">
+                Fasilitas Parkir
+              </label>
+              <select
+                id="filter-parkir"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
+              >
+                <option value="Semua">Semua</option>
+                <option value="Motor">Motor</option>
+                <option value="Mobil &amp; Motor">Mobil &amp; Motor</option>
+                <option value="Tidak Ada">Tidak Ada</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-sort" class="block text-xs font-medium text-slate-600 mb-1">
+                Urutkan Berdasarkan
+              </label>
+              <select
+                id="filter-sort"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
+              >
+                <option value="distance">Jarak Terdekat</option>
+                <option value="price-asc">Harga Termurah</option>
+                <option value="price-desc">Harga Termahal</option>
+                <option value="rating">Rating Tertinggi</option>
+              </select>
+            </div>
           </div>
         </div>
 
         <!-- Peta Interaktif Geospasial -->
-        <div id="peta-section" class="bg-white border border-slate-200 rounded-xl overflow-hidden mb-8">
-          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div id="peta-section" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="gk-map-heading px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-display text-base font-bold text-slate-900">
                 Peta Persebaran Kos Sekitar UBB Balunijuk
               </h2>
               <p class="text-xs text-slate-500 mt-0.5">
-                Klik marker untuk melihat foto, harga, rute garis jarak, dan kontak WhatsApp pemilik.
+                Pilih marker atau kartu untuk membuka rute jalan ke kampus, fasilitas, dan kontak pemilik.
               </p>
             </div>
 
@@ -319,18 +365,29 @@
             </div>
           </div>
 
-          <div class="relative">
+          <div class="gk-map-canvas relative">
             <div id="map"></div>
-            <!-- Info rute garis jarak aktif -->
+            <!-- Info rute jalan aktif -->
             <div
               id="route-banner"
-              class="hidden absolute bottom-4 left-4 z-[400] bg-white/95 backdrop-blur border border-slate-200 rounded-lg px-3.5 py-2.5 shadow-md text-xs text-slate-700 max-w-xs"
+              class="hidden absolute bottom-4 left-4 z-[400] bg-white/95 backdrop-blur border border-slate-200 rounded-lg px-3.5 py-2.5 shadow-md text-xs text-slate-700 max-w-sm"
             >
               <div class="font-semibold text-slate-900" id="route-banner-title"></div>
-              <div class="mt-0.5 text-slate-600" id="route-banner-detail"></div>
+              <div class="mt-1 text-slate-600" id="route-banner-detail"></div>
             </div>
           </div>
         </div>
+
+        <section id="analytics-section" class="grid grid-cols-1 gap-5 lg:grid-cols-2" aria-label="Statistik data kos">
+          <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <div class="mb-3"><h2 class="font-display font-bold text-slate-900">Kos berdasarkan tipe</h2><p class="text-xs text-slate-500">Jumlah Putra, Putri, dan Campur</p></div>
+            <div class="relative h-64"><canvas id="chart-types" aria-label="Grafik jumlah kos berdasarkan tipe kamar"></canvas></div>
+          </article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <div class="mb-3"><h2 class="font-display font-bold text-slate-900">Rata-rata harga per zona</h2><p class="text-xs text-slate-500">Perbandingan harga bulanan dari data kos</p></div>
+            <div class="relative h-64"><canvas id="chart-zones" aria-label="Grafik rata-rata harga sewa per zona"></canvas></div>
+          </article>
+        </section>
 
         <!-- Daftar Kartu Kos -->
         <div id="daftar-kos">
@@ -351,13 +408,13 @@
           <!-- Grid Kartu -->
           <div
             id="kos-grid"
-            class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
+            class="grid grid-cols-1 gap-4"
           ></div>
 
           <!-- Empty State -->
           <div
             id="empty-state"
-            class="hidden bg-white border border-slate-200 rounded-xl p-10 text-center"
+            class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm p-10 text-center"
           >
             <h3 class="font-display text-base font-bold text-slate-900">
               Tidak ada kos yang sesuai filter
@@ -373,6 +430,7 @@
               Tampilkan Semua Kos
             </button>
           </div>
+        </div>
         </div>
 
         <!-- Panduan Singkat -->
@@ -402,7 +460,7 @@
                 Terhubung via WhatsApp
               </h3>
               <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                Hubungi pemilik kos tanpa perantara dengan format pesan otomatis yang sudah menyertakan nama kos pilihan Anda.
+                Hubungi tim GeoKost dengan detail kos yang Anda pilih untuk menanyakan ketersediaan dan jadwal kunjungan.
               </p>
             </div>
           </div>
@@ -411,10 +469,10 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 mt-12">
+    <footer class="gk-footer bg-white border-t border-slate-200 mt-12">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
         <span>GeoKost — Sistem Informasi Geografis Kos Mahasiswa Universitas Bangka Belitung</span>
-        <a href="/admin.html" class="font-semibold text-blue-700 hover:underline">
+        <a id="footer-admin-link" href="/admin.html" class="hidden font-semibold text-blue-700 hover:underline">
           Kelola Data Kos (Admin)
         </a>
       </div>
@@ -489,11 +547,63 @@
       </div>
     </div>
 
+    <div
+      id="detail-modal"
+      class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-title"
+    >
+      <div class="max-h-[94vh] w-full max-w-3xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+          <div><h2 id="detail-title" class="font-display text-lg font-bold text-slate-900">Detail kos</h2><p id="detail-address" class="mt-1 text-xs text-slate-500"></p></div>
+          <button id="btn-close-detail" type="button" class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-600 hover:bg-slate-50" aria-label="Tutup detail">Tutup</button>
+        </div>
+        <div class="scrollbar-thin max-h-[calc(94vh-72px)] overflow-y-auto p-5">
+          <div class="grid gap-5 lg:grid-cols-[.9fr_1.1fr]">
+            <section>
+              <div id="detail-summary" class="rounded-xl bg-blue-50 p-4"></div>
+              <div class="mt-4 rounded-xl border border-slate-200 p-4">
+                <h3 class="font-display font-bold text-slate-900">Kalkulator biaya sewa</h3>
+                <p class="mt-1 text-xs text-slate-500">Estimasi total biaya sewa tanpa biaya tambahan.</p>
+                <label class="mt-3 flex items-center justify-between gap-3 text-sm text-slate-700">
+                  Jumlah penghuni
+                  <select id="split-occupants" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"><option value="1">1 orang</option><option value="2">2 orang (patungan)</option></select>
+                </label>
+                <div id="split-bill-results" class="mt-3 space-y-2 text-sm"></div>
+              </div>
+            </section>
+            <section>
+              <div class="flex items-center justify-between gap-3">
+                <div><h3 class="font-display font-bold text-slate-900">Ulasan penghuni</h3><p id="review-summary" class="mt-1 text-xs text-slate-500"></p></div>
+              </div>
+              <div id="review-list" class="mt-3 max-h-56 space-y-2 overflow-y-auto"></div>
+              <form id="review-form" class="mt-4 space-y-3 rounded-xl bg-slate-50 p-4">
+                <h4 class="text-sm font-bold text-slate-900">Bagikan pengalaman</h4>
+                <label class="block text-xs font-semibold text-slate-600">Nama
+                  <input id="review-name" maxlength="100" required class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal" placeholder="Nama Anda">
+                </label>
+                <label class="block text-xs font-semibold text-slate-600">Rating
+                  <select id="review-rating" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal"><option value="5">★★★★★ — Sangat baik</option><option value="4">★★★★☆ — Baik</option><option value="3">★★★☆☆ — Cukup</option><option value="2">★★☆☆☆ — Kurang</option><option value="1">★☆☆☆☆ — Buruk</option></select>
+                </label>
+                <label class="block text-xs font-semibold text-slate-600">Komentar
+                  <textarea id="review-comment" maxlength="1000" required rows="3" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal" placeholder="Ceritakan pengalaman Anda"></textarea>
+                </label>
+                <p id="review-message" class="hidden text-xs" role="status"></p>
+                <button id="btn-submit-review" type="submit" class="w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">Kirim ulasan</button>
+              </form>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Leaflet.js Script -->
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       crossorigin=""
     ></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script src="/js/app.js"></script>
   </body>
 </html>

@@ -144,6 +144,17 @@ const fallbackStore = {
       longitude: 106.091,
     },
   ],
+  ulasan_kos: [
+    { ulasan_id: 1, kos_id: 1, nama_pengulas: 'Nadia Putri', rating: 5, komentar: 'Kamar bersih dan suasananya tenang, cocok untuk belajar.', created_at: '2026-10-12T08:00:00.000Z' },
+    { ulasan_id: 2, kos_id: 1, nama_pengulas: 'Ayu Lestari', rating: 4, komentar: 'Lokasinya dekat kampus dan pemiliknya ramah.', created_at: '2026-10-18T08:00:00.000Z' },
+    { ulasan_id: 3, kos_id: 2, nama_pengulas: 'Rizky Pratama', rating: 4, komentar: 'Fasilitas sesuai deskripsi, area parkir cukup luas.', created_at: '2026-10-20T08:00:00.000Z' },
+    { ulasan_id: 4, kos_id: 3, nama_pengulas: 'Fajar Ramadhan', rating: 4, komentar: 'Harga terjangkau dan akses ke kampus mudah.', created_at: '2026-10-22T08:00:00.000Z' },
+    { ulasan_id: 5, kos_id: 3, nama_pengulas: 'Dimas Saputra', rating: 3, komentar: 'Cukup nyaman, semoga area kamar mandi lebih rutin dibersihkan.', created_at: '2026-10-27T08:00:00.000Z' },
+    { ulasan_id: 6, kos_id: 4, nama_pengulas: 'Maya Anggraini', rating: 5, komentar: 'Kamar nyaman dan fasilitasnya lengkap.', created_at: '2026-11-02T08:00:00.000Z' },
+    { ulasan_id: 7, kos_id: 5, nama_pengulas: 'Putri Maharani', rating: 4, komentar: 'Pilihan hemat untuk mahasiswa, lingkungan cukup tenang.', created_at: '2026-11-06T08:00:00.000Z' },
+    { ulasan_id: 8, kos_id: 6, nama_pengulas: 'Andika Putra', rating: 4, komentar: 'Bangunan bagus dan akses jalan mudah ditemukan.', created_at: '2026-11-11T08:00:00.000Z' },
+  ],
+  nextUlasanId: 9,
   nextPemilikId: 5,
   nextKosId: 7,
 };

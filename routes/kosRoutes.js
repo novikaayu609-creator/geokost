@@ -4,6 +4,7 @@ import pool, {
   checkMysqlConnection,
   getFallbackStore,
 } from '../config/db.js';
+import { requireRole } from '../middleware/requireAuth.js';
 
 const router = express.Router();
 
@@ -12,6 +13,35 @@ const VALID_KAMAR_MANDI = ['Dalam', 'Luar'];
 const VALID_WIFI = ['Ada', 'Tidak Ada'];
 const VALID_PARKIR = ['Motor', 'Mobil & Motor', 'Tidak Ada'];
 const VALID_STATUS = ['Tersedia', 'Penuh'];
+
+function summarizeReviews(reviews, kosId) {
+  const matching = reviews.filter((review) => Number(review.kos_id) === Number(kosId));
+  const average = matching.length
+    ? matching.reduce((total, review) => total + Number(review.rating), 0) / matching.length
+    : 0;
+  return {
+    rating_avg: Number(average.toFixed(1)),
+    rating_count: matching.length,
+  };
+}
+
+function validateReviewPayload(body) {
+  body = body && typeof body === 'object' ? body : {};
+  const nama_pengulas = String(body.nama_pengulas || '').trim();
+  const komentar = String(body.komentar || '').trim();
+  const rating = Number(body.rating);
+  const errors = [];
+  if (!nama_pengulas || nama_pengulas.length > 100) {
+    errors.push('Nama pengulas wajib diisi (maksimal 100 karakter).');
+  }
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    errors.push('Rating harus berupa bilangan bulat 1 sampai 5.');
+  }
+  if (!komentar || komentar.length > 1000) {
+    errors.push('Komentar wajib diisi (maksimal 1000 karakter).');
+  }
+  return { errors, data: { nama_pengulas, rating, komentar } };
+}
 
 function normalizePhoneNumber(phone) {
   const digits = String(phone || '').replace(/\D/g, '');
@@ -134,6 +164,7 @@ router.get('/', async (req, res) => {
           nama_pemilik: owner ? owner.nama_pemilik : 'Pemilik Kos',
           nomor_telepon: owner ? owner.nomor_telepon : '',
           jarak_km,
+          ...summarizeReviews(store.ulasan_kos, item.kos_id),
         };
       });
 
@@ -242,6 +273,8 @@ router.get('/', async (req, res) => {
         CAST(k.longitude AS DOUBLE) AS longitude,
         p.nama_pemilik,
         p.nomor_telepon,
+        COALESCE(review_summary.rating_avg, 0) AS rating_avg,
+        COALESCE(review_summary.rating_count, 0) AS rating_count,
         ROUND(
           ST_Distance_Sphere(
             POINT(k.longitude, k.latitude),
@@ -254,6 +287,11 @@ router.get('/', async (req, res) => {
       CROSS JOIN (
         SELECT latitude, longitude FROM kampus ORDER BY kampus_id ASC LIMIT 1
       ) c
+      LEFT JOIN (
+        SELECT kos_id, ROUND(AVG(rating), 1) AS rating_avg, COUNT(*) AS rating_count
+        FROM ulasan_kos
+        GROUP BY kos_id
+      ) review_summary ON review_summary.kos_id = k.kos_id
       ${whereClause}
       ${havingClause}
       ORDER BY jarak_km ASC, k.harga_bulanan ASC
@@ -271,6 +309,111 @@ router.get('/', async (req, res) => {
       success: false,
       message: 'Gagal memuat data kos.',
     });
+  }
+});
+
+// GET /api/kos/:id/ulasan - Daftar ulasan serta rata-rata rating sebuah kos
+router.get('/:id/ulasan', async (req, res) => {
+  const kosId = Number(req.params.id);
+  if (!Number.isInteger(kosId) || kosId <= 0) {
+    return res.status(400).json({ success: false, message: 'ID kos tidak valid.' });
+  }
+
+  try {
+    const isMysql = await checkMysqlConnection();
+    if (!isMysql) {
+      const store = getFallbackStore();
+      if (!store.kos.some((kos) => Number(kos.kos_id) === kosId)) {
+        return res.status(404).json({ success: false, message: 'Data kos tidak ditemukan.' });
+      }
+      const data = store.ulasan_kos
+        .filter((review) => Number(review.kos_id) === kosId)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      return res.json({
+        success: true,
+        data,
+        summary: summarizeReviews(data, kosId),
+      });
+    }
+
+    const [kosRows] = await pool.query('SELECT kos_id FROM kos WHERE kos_id = ?', [kosId]);
+    if (!kosRows.length) {
+      return res.status(404).json({ success: false, message: 'Data kos tidak ditemukan.' });
+    }
+    const [rows] = await pool.query(
+      `SELECT ulasan_id, kos_id, nama_pengulas, rating, komentar, created_at
+       FROM ulasan_kos WHERE kos_id = ? ORDER BY created_at DESC, ulasan_id DESC`,
+      [kosId]
+    );
+    const [summaryRows] = await pool.query(
+      `SELECT COALESCE(ROUND(AVG(rating), 1), 0) AS rating_avg, COUNT(*) AS rating_count
+       FROM ulasan_kos WHERE kos_id = ?`,
+      [kosId]
+    );
+    return res.json({ success: true, data: rows, summary: summaryRows[0] });
+  } catch (error) {
+    console.error('Error GET /api/kos/:id/ulasan:', error);
+    return res.status(500).json({ success: false, message: 'Gagal mengambil ulasan kos.' });
+  }
+});
+
+// POST /api/kos/:id/ulasan - Menambahkan ulasan penghuni
+router.post('/:id/ulasan', async (req, res) => {
+  const kosId = Number(req.params.id);
+  if (!Number.isInteger(kosId) || kosId <= 0) {
+    return res.status(400).json({ success: false, message: 'ID kos tidak valid.' });
+  }
+  const reviewPayload = { ...req.body };
+  if (req.session?.user?.role === 'mahasiswa') {
+    reviewPayload.nama_pengulas = req.session.user.nama_lengkap;
+  }
+  const { errors, data } = validateReviewPayload(reviewPayload);
+  if (errors.length) {
+    return res.status(400).json({ success: false, message: errors[0], errors });
+  }
+
+  try {
+    const isMysql = await checkMysqlConnection();
+    if (!isMysql) {
+      const store = getFallbackStore();
+      if (!store.kos.some((kos) => Number(kos.kos_id) === kosId)) {
+        return res.status(404).json({ success: false, message: 'Data kos tidak ditemukan.' });
+      }
+      const review = {
+        ulasan_id: store.nextUlasanId++,
+        kos_id: kosId,
+        ...data,
+        created_at: new Date().toISOString(),
+      };
+      store.ulasan_kos.push(review);
+      return res.status(201).json({
+        success: true,
+        message: 'Ulasan berhasil dikirim.',
+        data: review,
+      });
+    }
+
+    const [result] = await pool.query(
+      `INSERT INTO ulasan_kos (kos_id, nama_pengulas, rating, komentar)
+       SELECT kos_id, ?, ?, ? FROM kos WHERE kos_id = ?`,
+      [data.nama_pengulas, data.rating, data.komentar, kosId]
+    );
+    if (!result.affectedRows) {
+      return res.status(404).json({ success: false, message: 'Data kos tidak ditemukan.' });
+    }
+    const [rows] = await pool.query(
+      `SELECT ulasan_id, kos_id, nama_pengulas, rating, komentar, created_at
+       FROM ulasan_kos WHERE ulasan_id = ?`,
+      [result.insertId]
+    );
+    return res.status(201).json({
+      success: true,
+      message: 'Ulasan berhasil dikirim.',
+      data: rows[0],
+    });
+  } catch (error) {
+    console.error('Error POST /api/kos/:id/ulasan:', error);
+    return res.status(500).json({ success: false, message: 'Gagal menyimpan ulasan kos.' });
   }
 });
 
@@ -308,6 +451,7 @@ router.get('/:id', async (req, res) => {
             kampus.latitude,
             kampus.longitude
           ),
+          ...summarizeReviews(store.ulasan_kos, item.kos_id),
         },
       });
     }
@@ -329,6 +473,8 @@ router.get('/:id', async (req, res) => {
         CAST(k.longitude AS DOUBLE) AS longitude,
         p.nama_pemilik,
         p.nomor_telepon,
+        COALESCE(review_summary.rating_avg, 0) AS rating_avg,
+        COALESCE(review_summary.rating_count, 0) AS rating_count,
         ROUND(
           ST_Distance_Sphere(
             POINT(k.longitude, k.latitude),
@@ -341,6 +487,11 @@ router.get('/:id', async (req, res) => {
       CROSS JOIN (
         SELECT latitude, longitude FROM kampus ORDER BY kampus_id ASC LIMIT 1
       ) c
+      LEFT JOIN (
+        SELECT kos_id, ROUND(AVG(rating), 1) AS rating_avg, COUNT(*) AS rating_count
+        FROM ulasan_kos
+        GROUP BY kos_id
+      ) review_summary ON review_summary.kos_id = k.kos_id
       WHERE k.kos_id = ?
       `,
       [kosId]
@@ -362,7 +513,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST /api/kos - Tambah data kos baru (pemilik lama atau baru)
-router.post('/', async (req, res) => {
+router.post('/', requireRole('admin'), async (req, res) => {
   const { errors, data } = validateKosPayload(req.body);
   if (errors.length > 0) {
     return res.status(400).json({
@@ -483,7 +634,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT /api/kos/:id - Update data kos (mendukung update penuh maupun ubah status cepat)
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireRole('admin'), async (req, res) => {
   const kosId = Number(req.params.id);
   if (!Number.isInteger(kosId) || kosId <= 0) {
     return res.status(400).json({ success: false, message: 'ID kos tidak valid.' });
@@ -662,7 +813,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE /api/kos/:id - Hapus data kos
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireRole('admin'), async (req, res) => {
   const kosId = Number(req.params.id);
   if (!Number.isInteger(kosId) || kosId <= 0) {
     return res.status(400).json({ success: false, message: 'ID kos tidak valid.' });

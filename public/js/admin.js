@@ -474,6 +474,21 @@ async function initAdmin() {
 
   document.getElementById('btn-cancel-delete').addEventListener('click', closeDeleteModal);
   document.getElementById('btn-confirm-delete').addEventListener('click', confirmDeleteKos);
+  document.getElementById('btn-logout').addEventListener('click', async () => {
+    const button = document.getElementById('btn-logout');
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/logout', { method: 'POST' });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Gagal logout.');
+      }
+      window.location.replace('/');
+    } catch (error) {
+      button.disabled = false;
+      showToast(error.message || 'Gagal logout.', true);
+    }
+  });
   document.getElementById('delete-modal').addEventListener('click', (e) => {
     if (e.target.id === 'delete-modal') closeDeleteModal();
   });
