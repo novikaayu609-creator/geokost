@@ -3,6 +3,17 @@
   const message = document.getElementById('login-error');
   const notice = document.getElementById('login-success');
   const submit = document.getElementById('submit-login');
+  const adminLogin = new URLSearchParams(window.location.search).get('role') === 'admin';
+
+  if (adminLogin) {
+    document.title = 'Login Admin — GeoKost';
+    document.getElementById('login-context').textContent = 'Area Pengelola';
+    document.getElementById('login-title').textContent = 'Login Admin';
+    document.getElementById('login-description').textContent = 'Masuk dengan akun administrator untuk mengelola data kos.';
+    document.getElementById('register-prompt').classList.add('hidden');
+    document.getElementById('admin-login-link').classList.add('hidden');
+    submit.textContent = 'Masuk sebagai Admin';
+  }
 
   const redirectForRole = (role) => {
     window.location.replace(role === 'admin' ? '/admin.html' : '/');
@@ -17,7 +28,14 @@
     .then(async (response) => {
       if (!response.ok) return;
       const result = await response.json();
-      if (result.success) redirectForRole(result.user.role);
+      if (result.success) {
+        if (adminLogin && result.user.role !== 'admin') {
+          message.textContent = 'Sesi aktif bukan akun admin. Masukkan kredensial administrator untuk melanjutkan.';
+          message.classList.remove('hidden');
+          return;
+        }
+        redirectForRole(result.user.role);
+      }
     })
     .catch((error) => console.error('Gagal memeriksa sesi login:', error));
 
@@ -33,6 +51,7 @@
         body: JSON.stringify({
           username: document.getElementById('username').value.trim(),
           password: document.getElementById('password').value,
+          required_role: adminLogin ? 'admin' : undefined,
         }),
       });
       const result = await response.json();
@@ -47,7 +66,7 @@
       document.getElementById('password').focus();
     } finally {
       submit.disabled = false;
-      submit.textContent = 'Masuk ke GeoKost';
+      submit.textContent = adminLogin ? 'Masuk sebagai Admin' : 'Masuk ke GeoKost';
     }
   });
 })();

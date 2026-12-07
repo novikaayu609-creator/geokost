@@ -17,6 +17,7 @@ router.post('/login', async (req, res) => {
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const username = typeof body.username === 'string' ? body.username.trim() : '';
   const password = typeof body.password === 'string' ? body.password : '';
+  const requiredRole = body.required_role === 'admin' ? 'admin' : null;
 
   if (!username || !password) {
     return res.status(400).json({ success: false, message: 'Username dan password wajib diisi.' });
@@ -40,6 +41,12 @@ router.post('/login', async (req, res) => {
     const user = rows[0];
     if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ success: false, message: 'Username atau password salah.' });
+    }
+    if (requiredRole && user.role !== requiredRole) {
+      return res.status(403).json({
+        success: false,
+        message: 'Login ini hanya tersedia untuk akun administrator.',
+      });
     }
 
     await new Promise((resolve, reject) => {

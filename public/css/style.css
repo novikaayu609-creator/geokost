@@ -87,6 +87,7 @@ body > header {
   width: 2rem;
   height: 2.25rem;
   flex: none;
+  object-fit: contain;
 }
 
 .gk-brand-word {

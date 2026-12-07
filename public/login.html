@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Masuk ke akun GeoKost untuk mengelola kos atau menyimpan favorit.">
+  <link rel="icon" type="image/svg+xml" href="/images/geokost-mark.svg">
   <title>Masuk — GeoKost</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,10 +16,7 @@
   <main class="gk-login-layout min-h-screen">
     <section class="gk-login-promo">
       <a href="/" class="gk-brand" aria-label="GeoKost — beranda">
-        <svg class="gk-brand-icon" viewBox="0 0 32 36" aria-hidden="true">
-          <path d="M16 33s12-11.2 12-20A12 12 0 1 0 4 13c0 8.8 12 20 12 20Z" fill="#eff6ff" stroke="#1D4ED8" stroke-width="2.5"/>
-          <path d="m9 13 7-5 7 5v8h-5v-6h-4v6H9z" fill="#fff" stroke="#059669" stroke-linejoin="round" stroke-width="2"/>
-        </svg>
+        <img class="gk-brand-icon" src="/images/geokost-mark.svg" alt="">
         <span class="gk-brand-word"><span class="gk-brand-g">G</span>eo<span class="gk-brand-k">K</span>ost</span>
       </a>
       <div class="gk-login-promo-copy">
@@ -36,15 +34,12 @@
       <div class="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
         <div class="bg-blue-700 px-7 py-7 text-white sm:px-8">
           <a href="/" class="gk-brand gk-login-card-brand mb-5 lg:hidden" aria-label="GeoKost — beranda">
-            <svg class="gk-brand-icon" viewBox="0 0 32 36" aria-hidden="true">
-              <path d="M16 33s12-11.2 12-20A12 12 0 1 0 4 13c0 8.8 12 20 12 20Z" fill="#eff6ff" stroke="#1D4ED8" stroke-width="2.5"/>
-              <path d="m9 13 7-5 7 5v8h-5v-6h-4v6H9z" fill="#fff" stroke="#059669" stroke-linejoin="round" stroke-width="2"/>
-            </svg>
+            <img class="gk-brand-icon" src="/images/geokost-mark.svg" alt="">
             <span class="gk-brand-word"><span class="gk-brand-g">G</span>eo<span class="gk-brand-k">K</span>ost</span>
           </a>
-          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-blue-100">Akun GeoKost</p>
-          <h2 class="mt-2 text-2xl font-extrabold tracking-tight">Selamat datang kembali</h2>
-          <p class="mt-1 text-sm text-blue-100">Masuk untuk melanjutkan pencarian atau mengelola kos.</p>
+          <p id="login-context" class="text-xs font-semibold uppercase tracking-[0.16em] text-blue-100">Akun GeoKost</p>
+          <h2 id="login-title" class="mt-2 text-2xl font-extrabold tracking-tight">Selamat datang kembali</h2>
+          <p id="login-description" class="mt-1 text-sm text-blue-100">Masuk untuk melanjutkan pencarian atau mengelola kos.</p>
         </div>
       <form id="login-form" class="space-y-5 px-7 py-7">
         <div id="login-error" class="hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700" role="alert"></div>
@@ -57,7 +52,8 @@
         </label>
         <button id="submit-login" type="submit" class="w-full rounded-lg bg-blue-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-wait disabled:opacity-60">Masuk ke GeoKost</button>
         <div class="space-y-3 text-center">
-          <p class="text-sm text-slate-600">Belum punya akun? <a href="/register.html" class="font-bold text-blue-700 hover:text-blue-900 hover:underline">Daftar sekarang</a></p>
+          <p id="register-prompt" class="text-sm text-slate-600">Belum punya akun? <a href="/register.html" class="font-bold text-blue-700 hover:text-blue-900 hover:underline">Daftar sekarang</a></p>
+          <a id="admin-login-link" href="/login.html?role=admin" class="text-xs font-semibold text-blue-700 hover:text-blue-900 hover:underline">Masuk sebagai Admin</a>
           <a href="/" class="text-xs font-semibold text-blue-700 hover:text-blue-900 hover:underline">← Kembali ke Peta Utama</a>
         </div>
       </form>

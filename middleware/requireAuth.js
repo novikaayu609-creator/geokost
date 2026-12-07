@@ -19,7 +19,7 @@ export function requireRole(role) {
           message: 'Sesi login diperlukan untuk melakukan tindakan ini.',
         });
       }
-      return res.redirect('/login.html');
+      return res.redirect(role === 'admin' ? '/login.html?role=admin' : '/login.html');
     }
 
     if (req.session.user.role !== role) {
