@@ -1787,6 +1787,111 @@ body.dark-mode .gk-more-panel-heading .text-slate-500 {
   color: #a3b2a7;
 }
 
+.gk-card-review {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.gk-card-rating {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.3rem;
+  color: #34443a;
+  font-size: 0.76rem;
+}
+
+.gk-card-rating-stars {
+  color: #d79532;
+  font-size: 0.82rem;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+
+.gk-card-rating strong {
+  font-weight: 750;
+}
+
+.gk-card-review-count {
+  color: #728078;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+#kos-grid .btn-open-detail {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  background: #eaf4ed;
+  color: #135d43 !important;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#kos-grid .btn-open-detail:hover {
+  background: #dcece0;
+}
+
+.gk-review-preview {
+  margin-top: 0.55rem;
+  border-left: 2px solid #b9d8c2;
+  border-radius: 0 0.65rem 0.65rem 0;
+  padding: 0.55rem 0.7rem;
+  background: #f5f8f5;
+}
+
+.gk-review-preview p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: #46564b;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.gk-review-preview > span {
+  display: block;
+  margin-top: 0.35rem;
+  color: #748278;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+body.dark-mode .gk-card-rating {
+  color: #e1ebe3;
+}
+
+body.dark-mode .gk-card-review-count,
+body.dark-mode .gk-review-preview > span {
+  color: #a3b2a7;
+}
+
+body.dark-mode #kos-grid .btn-open-detail {
+  background: #254533;
+  color: #bce6c9 !important;
+}
+
+body.dark-mode #kos-grid .btn-open-detail:hover {
+  background: #2e5540;
+}
+
+body.dark-mode .gk-review-preview {
+  border-left-color: #527b5f;
+  background: #202e26;
+}
+
+body.dark-mode .gk-review-preview p {
+  color: #c5d1c8;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #filter-controls *,
   #filter-controls *::before,

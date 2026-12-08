@@ -409,6 +409,13 @@ function renderKosCards(kosList) {
       const photoUrl = getKosPhoto(kos.kos_id);
       const waUrl = buildWhatsAppUrl(kos);
       const isFavorite = state.favoriteIds.has(Number(kos.kos_id));
+      const ratingAverage = Number(kos.rating_avg) || 0;
+      const ratingCount = Number(kos.rating_count) || 0;
+      const ratingStars = Math.round(ratingAverage);
+      const latestReviewComment = String(kos.latest_review_comment || '').trim();
+      const latestReviewName = String(kos.latest_review_name || '').trim();
+      const hasReviewPreview = Object.prototype.hasOwnProperty.call(kos, 'latest_review_comment');
+      const reviewPreviewError = Boolean(kos.latest_review_error);
       const categoryClass = {
         Putra: 'gk-type-putra',
         Putri: 'gk-type-putri',
@@ -443,7 +450,32 @@ function renderKosCards(kosList) {
               <h3 class="font-display text-base font-bold text-slate-900 leading-snug">${escapeHtml(kos.nama_kos)}</h3>
               <button type="button" data-favorite-id="${Number(kos.kos_id)}" aria-pressed="${isFavorite}" aria-label="${isFavorite ? 'Hapus dari' : 'Tambah ke'} favorit" class="btn-favorite shrink-0 rounded-md px-2 text-xl leading-none ${isFavorite ? 'text-rose-600' : 'text-slate-400 hover:text-rose-500'}">${isFavorite ? '♥' : '♡'}</button>
             </div>
-            <button type="button" data-detail-id="${Number(kos.kos_id)}" class="btn-open-detail mt-1 self-start text-left text-xs font-semibold text-amber-600 hover:text-amber-700">${escapeHtml(formatRating(kos))} · Detail &amp; ulasan</button>
+            <div class="gk-card-review">
+              <div class="gk-card-rating" aria-label="${escapeHtml(formatRating(kos))}">
+                <span class="gk-card-rating-stars" aria-hidden="true">${'★'.repeat(ratingStars)}${'☆'.repeat(5 - ratingStars)}</span>
+                <strong>${ratingCount ? ratingAverage.toFixed(1) : 'Belum ada rating'}</strong>
+                ${ratingCount ? `<span class="gk-card-review-count">(${ratingCount} ulasan)</span>` : ''}
+              </div>
+              <button
+                type="button"
+                data-detail-id="${Number(kos.kos_id)}"
+                aria-label="Baca dan tulis ulasan untuk ${escapeHtml(kos.nama_kos)}"
+                class="btn-open-detail"
+              >
+                Baca &amp; tulis ulasan
+              </button>
+            </div>
+            <div class="gk-review-preview">
+              ${
+                latestReviewComment
+                  ? `<p>&ldquo;${escapeHtml(latestReviewComment)}&rdquo;</p><span>Ulasan dari ${escapeHtml(latestReviewName || 'Penghuni')}</span>`
+                  : reviewPreviewError
+                    ? '<p>Cuplikan ulasan tidak dapat dimuat. Buka detail untuk mencoba lagi.</p>'
+                    : hasReviewPreview
+                      ? '<p>Belum ada ulasan. Jadilah yang pertama berbagi pengalaman.</p>'
+                      : '<p>Memuat cuplikan ulasan...</p>'
+              }
+            </div>
 
             <p class="mt-1 text-xs text-slate-500 line-clamp-1">
               ${escapeHtml(kos.alamat)}
@@ -710,6 +742,42 @@ async function fetchKosReviews(kosId) {
   return result;
 }
 
+function updateLatestReviewPreview(kosId, preview) {
+  const update = (kos) => Number(kos.kos_id) === kosId ? { ...kos, ...preview } : kos;
+  state.allKos = state.allKos.map(update);
+  state.apiKos = state.apiKos.map(update);
+}
+
+async function loadReviewPreviews(kosList) {
+  const missingPreviews = kosList.filter(
+    (kos) => !Object.prototype.hasOwnProperty.call(kos, 'latest_review_comment')
+  );
+  if (!missingPreviews.length) return;
+
+  await Promise.all(missingPreviews.map(async (kos) => {
+    const kosId = Number(kos.kos_id);
+    try {
+      const result = await fetchKosReviews(kosId);
+      const latestReview = result.data[0];
+      updateLatestReviewPreview(kosId, {
+        latest_review_name: latestReview?.nama_pengulas || '',
+        latest_review_rating: latestReview?.rating || 0,
+        latest_review_comment: latestReview?.komentar || '',
+        latest_review_error: false,
+      });
+    } catch (error) {
+      console.error(`Gagal memuat cuplikan ulasan kos ${kosId}:`, error);
+      updateLatestReviewPreview(kosId, {
+        latest_review_name: '',
+        latest_review_rating: 0,
+        latest_review_comment: '',
+        latest_review_error: true,
+      });
+    }
+  }));
+  applyClientFilters();
+}
+
 async function openKosDetail(kosId) {
   const kos = state.allKos.find((item) => Number(item.kos_id) === kosId);
   if (!kos) return;
@@ -769,10 +837,22 @@ async function submitReview(event) {
     const reviewsResult = await fetchKosReviews(kosId);
     renderReviews(reviewsResult.data, reviewsResult.summary);
     state.allKos = state.allKos.map((kos) => Number(kos.kos_id) === kosId
-      ? { ...kos, ...reviewsResult.summary }
+      ? {
+          ...kos,
+          ...reviewsResult.summary,
+          latest_review_name: reviewsResult.data[0]?.nama_pengulas || '',
+          latest_review_rating: reviewsResult.data[0]?.rating || 0,
+          latest_review_comment: reviewsResult.data[0]?.komentar || '',
+        }
       : kos);
     state.apiKos = state.apiKos.map((kos) => Number(kos.kos_id) === kosId
-      ? { ...kos, ...reviewsResult.summary }
+      ? {
+          ...kos,
+          ...reviewsResult.summary,
+          latest_review_name: reviewsResult.data[0]?.nama_pengulas || '',
+          latest_review_rating: reviewsResult.data[0]?.rating || 0,
+          latest_review_comment: reviewsResult.data[0]?.komentar || '',
+        }
       : kos);
     state.currentDetailKos = state.allKos.find((kos) => Number(kos.kos_id) === kosId);
     applyClientFilters();
@@ -1071,7 +1151,19 @@ async function fetchFilteredKos() {
     const json = await res.json();
     if (!json.success) throw new Error(json.message || 'Gagal memuat data');
 
-    state.apiKos = json.data;
+    state.apiKos = json.data.map((kos) => {
+      const cachedKos = state.allKos.find((item) => Number(item.kos_id) === Number(kos.kos_id));
+      if (!cachedKos || !Object.prototype.hasOwnProperty.call(cachedKos, 'latest_review_comment')) {
+        return kos;
+      }
+      return {
+        ...kos,
+        latest_review_name: cachedKos.latest_review_name,
+        latest_review_rating: cachedKos.latest_review_rating,
+        latest_review_comment: cachedKos.latest_review_comment,
+        latest_review_error: cachedKos.latest_review_error,
+      };
+    });
     applyClientFilters();
   } catch (err) {
     console.error('Error fetchFilteredKos:', err);
@@ -1135,6 +1227,7 @@ async function initApp() {
       updateAnalytics(state.allKos);
       state.apiKos = allJson.data;
       applyClientFilters();
+      loadReviewPreviews(state.allKos);
     }
   } catch (err) {
     console.error('Gagal memuat data awal kos:', err);

@@ -25,6 +25,15 @@ function summarizeReviews(reviews, kosId) {
   };
 }
 
+function latestReviewForKos(reviews, kosId) {
+  return reviews
+    .filter((review) => Number(review.kos_id) === Number(kosId))
+    .sort((a, b) => (
+      new Date(b.created_at) - new Date(a.created_at) ||
+      Number(b.ulasan_id) - Number(a.ulasan_id)
+    ))[0] || null;
+}
+
 function validateReviewPayload(body) {
   body = body && typeof body === 'object' ? body : {};
   const nama_pengulas = String(body.nama_pengulas || '').trim();
@@ -153,6 +162,7 @@ router.get('/', async (req, res) => {
       const kampus = store.kampus[0];
       let results = store.kos.map((item) => {
         const owner = store.pemilik.find((p) => p.pemilik_id === item.pemilik_id);
+        const latestReview = latestReviewForKos(store.ulasan_kos, item.kos_id);
         const jarak_km = calculateSphereDistanceKm(
           item.latitude,
           item.longitude,
@@ -165,6 +175,9 @@ router.get('/', async (req, res) => {
           nomor_telepon: owner ? owner.nomor_telepon : '',
           jarak_km,
           ...summarizeReviews(store.ulasan_kos, item.kos_id),
+          latest_review_name: latestReview?.nama_pengulas || '',
+          latest_review_rating: latestReview?.rating || 0,
+          latest_review_comment: latestReview?.komentar || '',
         };
       });
 
@@ -275,6 +288,9 @@ router.get('/', async (req, res) => {
         p.nomor_telepon,
         COALESCE(review_summary.rating_avg, 0) AS rating_avg,
         COALESCE(review_summary.rating_count, 0) AS rating_count,
+        latest_review.nama_pengulas AS latest_review_name,
+        latest_review.rating AS latest_review_rating,
+        latest_review.komentar AS latest_review_comment,
         ROUND(
           ST_Distance_Sphere(
             POINT(k.longitude, k.latitude),
@@ -292,6 +308,14 @@ router.get('/', async (req, res) => {
         FROM ulasan_kos
         GROUP BY kos_id
       ) review_summary ON review_summary.kos_id = k.kos_id
+      LEFT JOIN ulasan_kos latest_review
+        ON latest_review.ulasan_id = (
+          SELECT review.ulasan_id
+          FROM ulasan_kos review
+          WHERE review.kos_id = k.kos_id
+          ORDER BY review.created_at DESC, review.ulasan_id DESC
+          LIMIT 1
+        )
       ${whereClause}
       ${havingClause}
       ORDER BY jarak_km ASC, k.harga_bulanan ASC
