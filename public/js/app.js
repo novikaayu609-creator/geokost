@@ -392,6 +392,7 @@ function renderKosCards(kosList) {
   const summary = document.getElementById('result-summary');
 
   summary.textContent = `Menampilkan ${kosList.length} kos di sekitar Kampus Terpadu UBB Balunijuk`;
+  document.getElementById('filter-result-count').textContent = `Menampilkan ${kosList.length} kos`;
 
   if (kosList.length === 0) {
     grid.innerHTML = '';
@@ -1031,6 +1032,15 @@ function setTheme(isDark) {
   }
 }
 
+function updateAdditionalFilterCount() {
+  const activeCount = ['filter-km', 'filter-wifi', 'filter-parkir'].filter(
+    (id) => document.getElementById(id).value !== 'Semua'
+  ).length;
+  const badge = document.getElementById('filter-more-count');
+  badge.textContent = String(activeCount);
+  badge.hidden = activeCount === 0;
+}
+
 // Fetch Data Kos dengan Filter API
 async function fetchFilteredKos() {
   const params = new URLSearchParams();
@@ -1067,6 +1077,7 @@ async function fetchFilteredKos() {
     console.error('Error fetchFilteredKos:', err);
     document.getElementById('result-summary').textContent =
       'Terjadi kendala saat mengambil data kos dari server.';
+    document.getElementById('filter-result-count').textContent = 'Data kos belum tersedia';
   }
 }
 
@@ -1082,12 +1093,12 @@ function resetFilters() {
   document.getElementById('filter-sort').value = 'distance';
   document.getElementById('filter-tersedia').checked = false;
   state.activeTipe = 'Semua';
+  updateAdditionalFilterCount();
+  document.getElementById('filter-more-details').open = false;
 
   document.querySelectorAll('.tipe-btn').forEach((btn) => {
     const isAll = btn.getAttribute('data-tipe') === 'Semua';
-    btn.className = isAll
-      ? 'tipe-btn px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-blue-700 shadow-sm transition-colors whitespace-nowrap shrink-0'
-      : 'tipe-btn px-3 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0';
+    btn.setAttribute('aria-pressed', String(isAll));
   });
 
   clearDistanceRoute();
@@ -1141,6 +1152,10 @@ async function initApp() {
       document.getElementById(id).addEventListener('change', fetchFilteredKos);
     }
   );
+  ['filter-km', 'filter-wifi', 'filter-parkir'].forEach((id) => {
+    document.getElementById(id).addEventListener('change', updateAdditionalFilterCount);
+  });
+  updateAdditionalFilterCount();
   document.getElementById('filter-favorites').addEventListener('change', applyClientFilters);
   document.getElementById('filter-sort').addEventListener('change', applyClientFilters);
   document.getElementById('btn-theme-toggle').addEventListener('click', () => {
@@ -1164,10 +1179,7 @@ async function initApp() {
     btn.addEventListener('click', () => {
       state.activeTipe = btn.getAttribute('data-tipe');
       document.querySelectorAll('.tipe-btn').forEach((b) => {
-        const active = b === btn;
-        b.className = active
-          ? 'tipe-btn px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-blue-700 shadow-sm transition-colors whitespace-nowrap shrink-0'
-          : 'tipe-btn px-3 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0';
+        b.setAttribute('aria-pressed', String(b === btn));
       });
       fetchFilteredKos();
     });
